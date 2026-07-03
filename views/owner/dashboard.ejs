@@ -1,0 +1,56 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li class="active"><a href="/owner/dashboard">Overview</a></li>
+      <li><a href="/owner/upload">Upload Data</a></li>
+      <li><a href="/owner/files">View Uploaded Files</a></li>
+      <li><a href="/owner/keys">View Generated Keys</a></li>
+      <li><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Welcome, <%= owner.name %>!</h2>
+    <p class="subtitle">Data Owner Portal Dashboard</p>
+
+    <div class="card-grid">
+      <div class="card">
+        <h3>Security Status</h3>
+        <p>AES-128 Encryption: <span class="badge badge-success">Active</span></p>
+        <p style="margin-top: 0.5rem;">0-RTT Protocol: <span class="badge badge-success">Active</span></p>
+      </div>
+      <div class="card">
+        <h3>My Cloud Files</h3>
+        <p>Total Files Stored: <strong><%= fileCount %></strong></p>
+        <p style="margin-top: 0.5rem;"><a href="/owner/files" style="color: var(--accent); text-decoration: none;">Manage files &rarr;</a></p>
+      </div>
+    </div>
+
+    <div style="margin-top: 2rem; border-top: 1px solid var(--panel-border); padding-top: 2rem;">
+      <h3 style="margin-bottom: 1rem; font-size: 1.1rem; color: var(--text-primary);">Owner Profile Details</h3>
+      <table style="width: 100%; border: none;">
+        <tr>
+          <td style="font-weight: 600; width: 30%; border: none; padding: 0.5rem 0;">Email:</td>
+          <td style="color: var(--text-secondary); border: none; padding: 0.5rem 0;"><%= owner.email %></td>
+        </tr>
+        <tr>
+          <td style="font-weight: 600; border: none; padding: 0.5rem 0;">Mobile:</td>
+          <td style="color: var(--text-secondary); border: none; padding: 0.5rem 0;"><%= owner.mobile %></td>
+        </tr>
+        <tr>
+          <td style="font-weight: 600; border: none; padding: 0.5rem 0;">Location:</td>
+          <td style="color: var(--text-secondary); border: none; padding: 0.5rem 0;"><%= owner.location %></td>
+        </tr>
+        <tr>
+          <td style="font-weight: 600; border: none; padding: 0.5rem 0;">Gender:</td>
+          <td style="color: var(--text-secondary); border: none; padding: 0.5rem 0;"><%= owner.gender %></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

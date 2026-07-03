@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?><project-modules id="moduleCoreId" project-version="1.5.0">
+    <wb-module deploy-name="Enhanced Key Agreement Protocol Resilient to Randomness Weakness in Cloud Systems">
+        <wb-resource deploy-path="/" source-path="/src/main/webapp" tag="defaultRootSource"/>
+        <wb-resource deploy-path="/WEB-INF/classes" source-path="/src/main/java"/>
+        <property name="context-root" value="Fast_Secure_and_Anonymous_Key_Agreement_Against_Bad_Randomness_for_Cloud_Computing"/>
+        <property name="java-output-path" value="/Enhanced Key Agreement Protocol Resilient to Randomness Weakness in Cloud Systems/build/classes"/>
+    </wb-module>
+</project-modules>

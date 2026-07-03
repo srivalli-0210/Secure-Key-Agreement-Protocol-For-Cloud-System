@@ -1,0 +1,32 @@
+<%- include('partials/header') %>
+
+<div class="welcome-container">
+  <h2>Anonymous Authentication & Bad Randomness Resilient Cloud File Storage</h2>
+  <p>
+    This platform simulates a Certificateless 0-RTT Authenticated Key Agreement (AKA) protocol that secures communications between cloud users and storage providers, resisting bad randomness and eliminating certificate management problems.
+  </p>
+
+  <div class="portal-grid">
+    <a href="/login/owner" class="portal-card">
+      <h3>Data Owner Portal</h3>
+      <p>Register, upload files securely using AES-128 encryption, verify integrity with SHA-1, and manage secret key access.</p>
+    </a>
+    
+    <a href="/login/csp" class="portal-card">
+      <h3>Cloud Storage Provider (CSP)</h3>
+      <p>Monitor stored ciphertexts, track access logs, analyze system transactions, and view performance charts.</p>
+    </a>
+    
+    <a href="/login/kgc" class="portal-card">
+      <h3>Key Generation Center (KGC)</h3>
+      <p>Act as the Key Authority to generate, agree, and distribute secret keys to users securely.</p>
+    </a>
+    
+    <a href="/login/user" class="portal-card">
+      <h3>End User Portal</h3>
+      <p>Search files, negotiate keys with KGC, authenticate via OTP, and download/decrypt secure data.</p>
+    </a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

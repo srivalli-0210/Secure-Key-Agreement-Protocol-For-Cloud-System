@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/owner/dashboard">Overview</a></li>
+      <li class="active"><a href="/owner/upload">Upload Data</a></li>
+      <li><a href="/owner/files">View Uploaded Files</a></li>
+      <li><a href="/owner/keys">View Generated Keys</a></li>
+      <li><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Upload Data to Cloud</h2>
+    <p class="subtitle">Enter the file name and content. The file will be encrypted on the server before storing.</p>
+
+    <form action="/owner/upload" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <div class="form-group">
+        <label for="filename">File Name</label>
+        <input type="text" id="filename" name="filename" placeholder="e.g. medical_records.txt" required>
+      </div>
+
+      <div class="form-group">
+        <label for="content">File Content (Plain Text)</label>
+        <textarea id="content" name="content" placeholder="Enter sensitive cloud data here..." required style="min-height: 200px;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-primary">Encrypt and Preview</button>
+        <a href="/owner/dashboard" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

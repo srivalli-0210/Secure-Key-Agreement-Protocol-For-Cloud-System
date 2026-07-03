@@ -1,0 +1,155 @@
+<%- include('partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>KGC Menu</h3>
+    <ul class="sidebar-menu">
+      <li class="<%= activeSection === 'overview' ? 'active' : '' %>"><a href="/kgc/dashboard?section=overview">Overview</a></li>
+      <li class="<%= activeSection === 'keys' ? 'active' : '' %>"><a href="/kgc/dashboard?section=keys">Key Requests</a></li>
+      <li class="<%= activeSection === 'users' ? 'active' : '' %>"><a href="/kgc/dashboard?section=users">View End Users</a></li>
+      <li class="<%= activeSection === 'attackers' ? 'active' : '' %>"><a href="/kgc/dashboard?section=attackers">View Attackers</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <% if (activeSection === 'overview') { %>
+      <h2>Key Generation Center (KGC) Dashboard</h2>
+      <p class="subtitle">Welcome, Key Authority Admin. Authenticated Key Agreement (AKA) Management System.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Pending Requests</h3>
+          <p>Key Agreements Awaiting Approval: <strong><%= pendingCount %></strong></p>
+          <p style="margin-top: 0.5rem;"><a href="/kgc/dashboard?section=keys" style="color: var(--accent); text-decoration: none;">View requests &rarr;</a></p>
+        </div>
+        <div class="card">
+          <h3>Threat Monitoring</h3>
+          <p>Total Logged Attackers: <strong style="color: var(--error);"><%= attackerCount %></strong></p>
+          <p style="margin-top: 0.5rem;"><a href="/kgc/dashboard?section=attackers" style="color: var(--accent); text-decoration: none;">View security log &rarr;</a></p>
+        </div>
+      </div>
+      
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--panel-border); border-radius: 20px; padding: 2rem; margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: var(--primary);">KGC Role Description</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          As the Key Generation Center (KGC) or Key Authority, your main function is to generate and securely distribute public/private keys using a Certificateless Key Agreement Protocol. Users authenticate with KGC to receive file decryption keys. Security checks run transparently on the Storage Server. Any unauthorized key attempts are automatically registered as attacker events.
+        </p>
+      </div>
+
+    <% } else if (activeSection === 'keys') { %>
+      <h2>User Key Requests</h2>
+      <p class="subtitle">Approve requests and generate cryptographic keys dynamically for users requesting file access.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Data Owner</th>
+              <th>File Name</th>
+              <th>Action / Secret Key</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (requests.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No requests at the moment.</td>
+              </tr>
+            <% } else { %>
+              <% requests.forEach(req => { %>
+                <tr>
+                  <td><%= req.id %></td>
+                  <td><%= req.user %></td>
+                  <td><%= req.owner %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= req.fname %></td>
+                  <td>
+                    <% if (req.sk === 'Requested') { %>
+                      <form action="/kgc/approve/<%= req.id %>" method="POST">
+                        <button type="submit" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 8px;">Generate Key</button>
+                      </form>
+                    <% } else { %>
+                      <code style="background: rgba(255, 255, 255, 0.05); padding: 0.25rem 0.5rem; border-radius: 4px; color: var(--success);"><%= req.sk %></code>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'users') { %>
+      <h2>Registered End Users</h2>
+      <p class="subtitle">Below is a list of registered end users accessing files in the cloud system.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No registered users.</td>
+              </tr>
+            <% } else { %>
+              <% users.forEach(user => { %>
+                <tr>
+                  <td><%= user.id %></td>
+                  <td style="font-weight: 600;"><%= user.name %></td>
+                  <td><%= user.email %></td>
+                  <td><%= user.mobile %></td>
+                  <td><%= user.location %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'attackers') { %>
+      <h2>Security Threat Log (Attackers)</h2>
+      <p class="subtitle">Threat log containing detailed information of unauthorized users attempting downloads with invalid or guessed keys.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Attacking User</th>
+              <th>Target File</th>
+              <th>Submitted Key</th>
+              <th>Incident Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (attackers.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No security incidents recorded.</td>
+              </tr>
+            <% } else { %>
+              <% attackers.forEach(atk => { %>
+                <tr>
+                  <td><%= atk.id %></td>
+                  <td style="color: var(--error); font-weight: 600;"><%= atk.user %></td>
+                  <td><%= atk.fname %></td>
+                  <td><code style="color: var(--error);"><%= atk.sk %></code></td>
+                  <td><%= atk.dt %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

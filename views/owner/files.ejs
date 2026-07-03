@@ -1,0 +1,50 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/owner/dashboard">Overview</a></li>
+      <li><a href="/owner/upload">Upload Data</a></li>
+      <li class="active"><a href="/owner/files">View Uploaded Files</a></li>
+      <li><a href="/owner/keys">View Generated Keys</a></li>
+      <li><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Uploaded Files</h2>
+    <p class="subtitle">Here are the files currently stored in your local vault and mirrored on the Cloud Storage Server (CSP).</p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>File Name</th>
+            <th>Plaintext Size (Bytes)</th>
+            <th>Upload Datetime</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (files.length === 0) { %>
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-secondary);">No files uploaded yet.</td>
+            </tr>
+          <% } else { %>
+            <% files.forEach(file => { %>
+              <tr>
+                <td><%= file.id %></td>
+                <td style="font-weight: 600; color: var(--accent);"><%= file.fname %></td>
+                <td><%= file.ct ? file.ct.length : 0 %> Bytes</td>
+                <td><%= file.dt %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

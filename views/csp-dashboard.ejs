@@ -1,0 +1,349 @@
+<%- include('partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>CSP Menu</h3>
+    <ul class="sidebar-menu">
+      <li class="<%= activeSection === 'overview' ? 'active' : '' %>"><a href="/csp/dashboard?section=overview">Overview</a></li>
+      <li class="<%= activeSection === 'files' ? 'active' : '' %>"><a href="/csp/dashboard?section=files">Cloud Files (CSP)</a></li>
+      <li class="<%= activeSection === 'owners' ? 'active' : '' %>"><a href="/csp/dashboard?section=owners">Data Owners</a></li>
+      <li class="<%= activeSection === 'users' ? 'active' : '' %>"><a href="/csp/dashboard?section=users">End Users</a></li>
+      <li class="<%= activeSection === 'keys' ? 'active' : '' %>"><a href="/csp/dashboard?section=keys">Secret Keys</a></li>
+      <li class="<%= activeSection === 'transactions' ? 'active' : '' %>"><a href="/csp/dashboard?section=transactions">Transactions</a></li>
+      <li class="<%= activeSection === 'attackers' ? 'active' : '' %>"><a href="/csp/dashboard?section=attackers">Attackers Log</a></li>
+      <li class="<%= activeSection === 'results' ? 'active' : '' %>"><a href="/csp/dashboard?section=results">Performance Charts</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <% if (activeSection === 'overview') { %>
+      <h2>Cloud Storage Provider (CSP) Dashboard</h2>
+      <p class="subtitle">Welcome, CSP Storage Admin. Cryptographic Cloud Management Portal.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Storage Capacity</h3>
+          <p>Total Cloud Files Stored: <strong><%= fileCount %></strong></p>
+          <p style="margin-top: 0.5rem;"><a href="/csp/dashboard?section=files" style="color: var(--accent); text-decoration: none;">Browse storage &rarr;</a></p>
+        </div>
+        <div class="card">
+          <h3>User Base</h3>
+          <p>Registered Owners: <strong><%= ownerCount %></strong></p>
+          <p>Registered Users: <strong><%= userCount %></strong></p>
+        </div>
+        <div class="card">
+          <h3>Security Log</h3>
+          <p>Threat Warnings: <strong style="color: var(--error);"><%= attackerCount %></strong></p>
+          <p style="margin-top: 0.5rem;"><a href="/csp/dashboard?section=attackers" style="color: var(--accent); text-decoration: none;">View alerts &rarr;</a></p>
+        </div>
+      </div>
+
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--panel-border); border-radius: 20px; padding: 2rem; margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: var(--primary);">Cloud Cryptosystem Overview</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">
+          In cloud computing, user files are stored as encrypted ciphertexts. As the CSP, you store these encrypted blocks and prevent unauthorized entities from downloading them. File logs, download requests, transaction timestamps, and cryptographic statistics are updated live as clients interact with KGC and Data Owners.
+        </p>
+      </div>
+
+    <% } else if (activeSection === 'files') { %>
+      <h2>Files on Cloud Storage Server</h2>
+      <p class="subtitle">Review the AES-encrypted ciphertexts stored on the CSP servers.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Encoded Name</th>
+              <th>Data Owner (Enc)</th>
+              <th>Ciphertext Content preview</th>
+              <th>Upload Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (files.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No files stored in cloud storage.</td>
+              </tr>
+            <% } else { %>
+              <% files.forEach(file => { %>
+                <tr>
+                  <td><%= file.id %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= file.fname %></td>
+                  <td><%= file.owner %></td>
+                  <td><code style="font-size: 0.8rem; opacity: 0.85;"><%= file.ct ? file.ct.substring(0, 50) + '...' : '' %></code></td>
+                  <td><%= file.dt %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'owners') { %>
+      <h2>Registered Data Owners</h2>
+      <p class="subtitle">Management view of all registered file providers.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Owner Name</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (owners.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No registered data owners.</td>
+              </tr>
+            <% } else { %>
+              <% owners.forEach(owner => { %>
+                <tr>
+                  <td><%= owner.id %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= owner.name %></td>
+                  <td><%= owner.email %></td>
+                  <td><%= owner.mobile %></td>
+                  <td><%= owner.location %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'users') { %>
+      <h2>Registered End Users</h2>
+      <p class="subtitle">Management view of all registered download users.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User Name</th>
+              <th>Email</th>
+              <th>Mobile</th>
+              <th>Location</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (users.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No registered end users.</td>
+              </tr>
+            <% } else { %>
+              <% users.forEach(user => { %>
+                <tr>
+                  <td><%= user.id %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= user.name %></td>
+                  <td><%= user.email %></td>
+                  <td><%= user.mobile %></td>
+                  <td><%= user.location %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'keys') { %>
+      <h2>Approved Cryptographic Keys</h2>
+      <p class="subtitle">Public keys and agreement values authorized for secure channels.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Request ID</th>
+              <th>End User</th>
+              <th>Data Owner</th>
+              <th>Target File</th>
+              <th>Approved Secret Key</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% 
+              let approvedKeys = requests.filter(r => r.sk !== 'Requested' && r.sk !== 'Rejected');
+              if (approvedKeys.length === 0) { 
+            %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No approved secret keys in storage database.</td>
+              </tr>
+            <% } else { %>
+              <% approvedKeys.forEach(req => { %>
+                <tr>
+                  <td><%= req.id %></td>
+                  <td><%= req.user %></td>
+                  <td><%= req.owner %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= req.fname %></td>
+                  <td><code style="color: var(--success);"><%= req.sk %></code></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'transactions') { %>
+      <h2>Cloud Transactions Log</h2>
+      <p class="subtitle">Upload, Download, and Revocation logs captured by storage handlers.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Transaction ID</th>
+              <th>User Name</th>
+              <th>File Name</th>
+              <th>Task Performed</th>
+              <th>Transaction Date & Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (transactions.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No transactions logged yet.</td>
+              </tr>
+            <% } else { %>
+              <% transactions.forEach(tx => { %>
+                <tr>
+                  <td><%= tx.id %></td>
+                  <td><%= tx.user %></td>
+                  <td style="font-weight: 600; color: var(--accent);"><%= tx.fname %></td>
+                  <td>
+                    <% if (tx.task === 'Upload') { %>
+                      <span class="badge badge-success"><%= tx.task %></span>
+                    <% } else if (tx.task === 'Download') { %>
+                      <span class="badge badge-accent" style="background: rgba(76, 201, 240, 0.15); color: var(--accent);"><%= tx.task %></span>
+                    <% } else { %>
+                      <span class="badge badge-warning"><%= tx.task %></span>
+                    <% } %>
+                  </td>
+                  <td><%= tx.dt %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'attackers') { %>
+      <h2>CSP Intrusion Logs (Attackers)</h2>
+      <p class="subtitle">Intrusions detected by key validation mismatch filters.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Incident ID</th>
+              <th>Intruder User</th>
+              <th>Target File</th>
+              <th>Submitted Bad Key</th>
+              <th>Incident Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (attackers.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No intrusion attempts recorded. System is secure.</td>
+              </tr>
+            <% } else { %>
+              <% attackers.forEach(atk => { %>
+                <tr>
+                  <td><%= atk.id %></td>
+                  <td style="color: var(--error); font-weight: 600;"><%= atk.user %></td>
+                  <td style="font-weight: 600;"><%= atk.fname %></td>
+                  <td><code style="color: var(--error);"><%= atk.sk %></code></td>
+                  <td><%= atk.dt %></td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'results') { %>
+      <h2>Performance Results</h2>
+      <p class="subtitle">Time delay and throughput metrics logged during file uploads.</p>
+
+      <div class="charts-container">
+        <div class="chart-card">
+          <h3 style="margin-bottom: 1rem; text-align: center; font-size: 1rem;">Time Delay (ms)</h3>
+          <canvas id="tdChart" style="max-height: 300px;"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3 style="margin-bottom: 1rem; text-align: center; font-size: 1rem;">Throughput (Bytes/ms)</h3>
+          <canvas id="tptChart" style="max-height: 300px;"></canvas>
+        </div>
+      </div>
+
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          const resultsData = <%- JSON.stringify(results) %>;
+          const labels = resultsData.map(r => r.fname);
+          const delays = resultsData.map(r => parseFloat(r.tdelay) || 0);
+          const throughputs = resultsData.map(r => parseFloat(r.tpt) || 0);
+
+          // Render Time Delay Chart
+          new Chart(document.getElementById('tdChart'), {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Time Delay (ms)',
+                data: delays,
+                backgroundColor: 'rgba(157, 78, 221, 0.6)',
+                borderColor: '#9d4edd',
+                borderWidth: 2,
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#a5a5bc' } },
+                x: { grid: { display: false }, ticks: { color: '#a5a5bc' } }
+              }
+            }
+          });
+
+          // Render Throughput Chart
+          new Chart(document.getElementById('tptChart'), {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Throughput (Bytes/ms)',
+                data: throughputs,
+                backgroundColor: 'rgba(76, 201, 240, 0.6)',
+                borderColor: '#4cc9f0',
+                borderWidth: 2,
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { display: false }
+              },
+              scales: {
+                y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#a5a5bc' } },
+                x: { grid: { display: false }, ticks: { color: '#a5a5bc' } }
+              }
+            }
+          });
+        });
+      </script>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

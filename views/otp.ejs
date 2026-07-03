@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+
+<div style="max-width: 500px; width: 100%; margin: 3rem auto;">
+  <div class="main-content" style="text-align: center;">
+    <h2>OTP Security Verification</h2>
+    <p class="subtitle">Enter your registered mobile number to receive a 6-digit authentication code.</p>
+
+    <form action="/otp/send" method="POST" style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+      <div class="form-group" style="text-align: left;">
+        <label for="mobile">Registered Mobile Number</label>
+        <input type="tel" id="mobile" name="mobile" placeholder="Enter 10-digit number" minlength="10" maxlength="15" required autocomplete="tel">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Generate and Send OTP</button>
+    </form>
+    
+    <div style="margin-top: 1.5rem;">
+      <a href="/" style="color: var(--text-secondary); font-size: 0.9rem; text-decoration: none;">&larr; Cancel and Go Home</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

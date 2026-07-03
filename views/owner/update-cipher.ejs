@@ -1,0 +1,60 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/owner/dashboard">Overview</a></li>
+      <li><a href="/owner/upload">Upload Data</a></li>
+      <li><a href="/owner/files">View Uploaded Files</a></li>
+      <li><a href="/owner/keys">View Generated Keys</a></li>
+      <li class="active"><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Update File Ciphertext</h2>
+    <p class="subtitle">Modify the contents of your file. The system will re-encrypt it, calculate a new hash, and update it in the Cloud Storage Server database.</p>
+
+    <!-- First step: Select file -->
+    <% if (!selectedFile) { %>
+      <form action="/owner/update-cipher" method="GET" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div class="form-group">
+          <label for="file-select">Select File to Edit</label>
+          <select id="file-select" name="filename" required>
+            <option value="">-- Choose a File --</option>
+            <% files.forEach(file => { %>
+              <option value="<%= file.fname %>"><%= file.fname %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <button type="submit" class="btn btn-primary">Retrieve File Contents</button>
+        </div>
+      </form>
+    <% } else { %>
+      <!-- Second step: Edit content -->
+      <form action="/owner/update-cipher" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <input type="hidden" name="filename" value="<%= selectedFile.fname %>">
+        
+        <div class="form-group">
+          <label>File Name</label>
+          <input type="text" value="<%= selectedFile.fname %>" readonly style="background: rgba(255,255,255,0.03);">
+        </div>
+
+        <div class="form-group">
+          <label for="plaintext-content">Edit Plaintext Content (Re-encryption happens automatically)</label>
+          <textarea id="plaintext-content" name="content" required style="min-height: 200px;"><%= plaintext %></textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-primary">Update and Re-encrypt</button>
+          <a href="/owner/update-cipher" class="btn btn-secondary">Back to List</a>
+        </div>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

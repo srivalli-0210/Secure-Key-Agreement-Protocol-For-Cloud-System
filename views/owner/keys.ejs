@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/owner/dashboard">Overview</a></li>
+      <li><a href="/owner/upload">Upload Data</a></li>
+      <li><a href="/owner/files">View Uploaded Files</a></li>
+      <li class="active"><a href="/owner/keys">View Generated Keys</a></li>
+      <li><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Data File Key Requests</h2>
+    <p class="subtitle">View end-user requests and the secret keys generated for your files via the Key Generation Center (KGC).</p>
+
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Requested User</th>
+            <th>File Name</th>
+            <th>Secret Key / Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (requests.length === 0) { %>
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--text-secondary);">No key requests found for your files.</td>
+            </tr>
+          <% } else { %>
+            <% requests.forEach(req => { %>
+              <tr>
+                <td><%= req.id %></td>
+                <td><%= req.user %></td>
+                <td style="font-weight: 600; color: var(--accent);"><%= req.fname %></td>
+                <td>
+                  <% if (req.sk === 'Requested') { %>
+                    <span class="badge badge-warning">Pending Approval</span>
+                  <% } else if (req.sk === 'Rejected') { %>
+                    <span class="badge badge-error">Rejected</span>
+                  <% } else { %>
+                    <code style="background: rgba(255,255,255,0.05); padding: 0.25rem 0.5rem; border-radius: 4px; color: var(--success);"><%= req.sk %></code>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

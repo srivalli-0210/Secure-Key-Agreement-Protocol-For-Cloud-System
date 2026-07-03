@@ -1,0 +1,150 @@
+<%- include('partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>User Menu</h3>
+    <ul class="sidebar-menu">
+      <li class="<%= activeSection === 'overview' ? 'active' : '' %>"><a href="/user/dashboard?section=overview">Overview</a></li>
+      <li class="<%= activeSection === 'search' ? 'active' : '' %>"><a href="/user/dashboard?section=search">Search Cloud Files</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <% if (activeSection === 'overview') { %>
+      <h2>End User Workspace</h2>
+      <p class="subtitle">Search, request keys, and download decrypted files securely from the cloud.</p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3>Secure Key Agreement</h3>
+          <p>Request keys directly from KGC. High-security, bad randomness resistance.</p>
+        </div>
+        <div class="card">
+          <h3>Authorized Downloads</h3>
+          <p>Files are decrypted on the client side only with the approved key agreement code.</p>
+        </div>
+      </div>
+      
+      <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--panel-border); border-radius: 20px; padding: 2rem; margin-top: 2rem;">
+        <h3 style="margin-bottom: 1rem; color: var(--primary);">Secure File Download Flow</h3>
+        <ol style="margin-left: 1.5rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.95rem;">
+          <li>Go to <strong>Search Cloud Files</strong> tab.</li>
+          <li>Find the target file and click <strong>Request Key</strong>.</li>
+          <li>Wait for KGC to approve and generate your key agreement code.</li>
+          <li>Once approved, click <strong>Download & Decrypt</strong>.</li>
+          <li>Provide the key to decrypt and view the original file securely.</li>
+        </ol>
+      </div>
+
+    <% } else if (activeSection === 'search') { %>
+      <h2>Search Cloud Files</h2>
+      <p class="subtitle">Browse files stored in the cloud. Request access keys or download files you are authorized to view.</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>File Name</th>
+              <th>Data Owner</th>
+              <th>Upload Date</th>
+              <th>Security Key Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (files.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: var(--text-secondary);">No files stored in the cloud server.</td>
+              </tr>
+            <% } else { %>
+              <% files.forEach(file => { %>
+                <tr>
+                  <td style="font-weight: 600; color: var(--accent);"><%= file.fname %></td>
+                  <td><%= file.owner %></td>
+                  <td><%= file.dt %></td>
+                  <td>
+                    <% 
+                      let req = userRequests.find(r => r.fname === file.fname);
+                      if (!req) { 
+                    %>
+                      <span class="badge badge-secondary" style="background: rgba(255,255,255,0.05); color: var(--text-secondary);">No Request</span>
+                    <% } else if (req.sk === 'Requested') { %>
+                      <span class="badge badge-warning">Awaiting KGC</span>
+                    <% } else { %>
+                      <span class="badge badge-success">Key Generated</span>
+                    <% } %>
+                  </td>
+                  <td>
+                    <% 
+                      if (!req) { 
+                    %>
+                      <form action="/user/request-key" method="POST">
+                        <input type="hidden" name="filename" value="<%= file.fname %>">
+                        <input type="hidden" name="owner" value="<%= file.owner %>">
+                        <button type="submit" class="btn btn-secondary" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 8px;">Request Key</button>
+                      </form>
+                    <% } else if (req.sk === 'Requested') { %>
+                      <button class="btn btn-secondary" disabled style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 8px; cursor: not-allowed; opacity: 0.5;">Pending...</button>
+                    <% } else { %>
+                      <a href="/user/download?filename=<%= file.fname %>&owner=<%= file.owner %>" class="btn btn-primary" style="padding: 0.4rem 1rem; font-size: 0.85rem; border-radius: 8px; text-decoration: none;">Download & Decrypt</a>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+    <% } else if (activeSection === 'download') { %>
+      <h2>Download & Decrypt File</h2>
+      <p class="subtitle">Provide the approved key generated by KGC. A dynamic transaction verification QR code is generated below.</p>
+
+      <div class="qr-card">
+        <p style="font-weight: 600; font-size: 0.9rem; color: var(--accent);">Authentication QR Code</p>
+        <img src="<%= qrCodeUrl %>" alt="Verification QR Code">
+        <p style="font-size: 0.75rem; color: var(--text-secondary);">Scan code to verify transaction credentials.</p>
+      </div>
+
+      <form action="/user/download" method="POST" style="max-width: 500px; margin: 1.5rem auto; display: flex; flex-direction: column; gap: 1.5rem; text-align: left;">
+        <input type="hidden" name="filename" value="<%= filename %>">
+        <input type="hidden" name="owner" value="<%= owner %>">
+
+        <div class="form-group">
+          <label>File Name</label>
+          <input type="text" value="<%= filename %>" readonly style="background: rgba(255,255,255,0.03);">
+        </div>
+
+        <div class="form-group">
+          <label for="sk">Enter Secret Key (KGC Approved)</label>
+          <input type="text" id="sk" name="sk" placeholder="Paste secret key here" required autocomplete="off">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn btn-primary" style="flex: 1;">Decrypt & Download</button>
+          <a href="/user/dashboard?section=search" class="btn btn-secondary">Cancel</a>
+        </div>
+      </form>
+
+    <% } else if (activeSection === 'decrypted') { %>
+      <h2>Decryption Successful!</h2>
+      <p class="subtitle" style="color: var(--success); font-weight: 600;">File decrypted successfully using approved Key Agreement protocol.</p>
+
+      <div class="form-group" style="text-align: left; margin-top: 1.5rem;">
+        <label>File Name</label>
+        <input type="text" value="<%= filename %>" readonly style="background: rgba(255,255,255,0.03);">
+      </div>
+
+      <div class="form-group" style="text-align: left;">
+        <label>Decrypted File Contents</label>
+        <textarea readonly style="font-family: monospace; min-height: 250px; border-color: var(--success); background: rgba(6, 214, 160, 0.02);"><%= plaintext %></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+        <a href="/user/dashboard?section=search" class="btn btn-primary">&larr; Back to Search</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

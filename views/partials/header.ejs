@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Secure Cloud Systems</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/main.js" defer></script>
+</head>
+<body>
+  <!-- Glowing visual effects -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <div class="wrapper">
+    <header>
+      <div class="logo-container">
+        <h1>Enhanced Key Agreement Protocol</h1>
+        <span>Resilient to Randomness Weakness in Cloud Systems</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="/" class="<%= activeTab === 'home' ? 'active' : '' %>">Home</a></li>
+          
+          <% if (session && session.role === 'owner') { %>
+            <li><a href="/owner/dashboard" class="<%= activeTab === 'owner' ? 'active' : '' %>">Owner Portal</a></li>
+            <li><a href="/logout">Logout</a></li>
+          <% } else if (session && session.role === 'csp') { %>
+            <li><a href="/csp/dashboard" class="<%= activeTab === 'csp' ? 'active' : '' %>">CSP Portal</a></li>
+            <li><a href="/logout">Logout</a></li>
+          <% } else if (session && session.role === 'kgc') { %>
+            <li><a href="/kgc/dashboard" class="<%= activeTab === 'kgc' ? 'active' : '' %>">KGC Portal</a></li>
+            <li><a href="/logout">Logout</a></li>
+          <% } else if (session && session.role === 'user') { %>
+            <li><a href="/user/dashboard" class="<%= activeTab === 'user' ? 'active' : '' %>">User Portal</a></li>
+            <li><a href="/logout">Logout</a></li>
+          <% } else { %>
+            <li><a href="/login/owner" class="<%= activeTab === 'owner' ? 'active' : '' %>">Owner</a></li>
+            <li><a href="/login/csp" class="<%= activeTab === 'csp' ? 'active' : '' %>">CSP</a></li>
+            <li><a href="/login/kgc" class="<%= activeTab === 'kgc' ? 'active' : '' %>">KGC</a></li>
+            <li><a href="/login/user" class="<%= activeTab === 'user' ? 'active' : '' %>">Users</a></li>
+          <% } %>
+        </ul>
+      </nav>
+    </header>
+
+    <% if (typeof success_msg !== 'undefined' && success_msg) { %>
+      <div class="alert alert-success"><%= success_msg %></div>
+    <% } %>
+    <% if (typeof error_msg !== 'undefined' && error_msg) { %>
+      <div class="alert alert-error"><%= error_msg %></div>
+    <% } %>

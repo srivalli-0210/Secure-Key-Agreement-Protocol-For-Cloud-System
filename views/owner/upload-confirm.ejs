@@ -1,0 +1,61 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard-grid">
+  <div class="sidebar">
+    <h3>Owner Menu</h3>
+    <ul class="sidebar-menu">
+      <li><a href="/owner/dashboard">Overview</a></li>
+      <li class="active"><a href="/owner/upload">Upload Data</a></li>
+      <li><a href="/owner/files">View Uploaded Files</a></li>
+      <li><a href="/owner/keys">View Generated Keys</a></li>
+      <li><a href="/owner/update-cipher">Update Ciphertext</a></li>
+    </ul>
+  </div>
+
+  <div class="main-content">
+    <h2>Cryptographic Preview & Verification</h2>
+    <p class="subtitle">Review the AES-128 encrypted content, SHA-1 checksum, and upload simulation statistics.</p>
+
+    <div style="background: rgba(157, 78, 221, 0.1); border: 1px solid var(--panel-border); padding: 1.25rem; border-radius: 16px; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+      <div>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Simulation Time Delay</p>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--accent);"><%= delay %> ms</p>
+      </div>
+      <div>
+        <p style="color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase;">Throughput</p>
+        <p style="font-size: 1.5rem; font-weight: 700; color: var(--success);"><%= throughput %> Bytes/ms</p>
+      </div>
+    </div>
+
+    <form action="/owner/upload/confirm" method="POST" style="display: flex; flex-direction: column; gap: 1.5rem;">
+      <input type="hidden" name="filename" value="<%= filename %>">
+      <input type="hidden" name="encodedFilename" value="<%= encodedFilename %>">
+      <input type="hidden" name="ciphertext" value="<%= ciphertext %>">
+      <input type="hidden" name="plaintext" value="<%= plaintext %>">
+      <input type="hidden" name="delay" value="<%= delay %>">
+      <input type="hidden" name="throughput" value="<%= throughput %>">
+
+      <div class="form-group">
+        <label for="enc-fname">Encoded File Name (Base64)</label>
+        <input type="text" id="enc-fname" value="<%= encodedFilename %>" readonly>
+      </div>
+
+      <div class="form-group">
+        <label for="sha-checksum">SHA-1 Hash Value (File Integrity Checksum)</label>
+        <input type="text" id="sha-checksum" value="<%= hash %>" readonly style="font-family: monospace; color: var(--accent);">
+      </div>
+
+      <div class="form-group">
+        <label for="enc-content">Encrypted Content (Cipher Text Base64)</label>
+        <textarea id="enc-content" readonly style="font-family: monospace; min-height: 150px;"><%= ciphertext %></textarea>
+      </div>
+
+      <div style="display: flex; gap: 1rem;">
+        <button type="submit" class="btn btn-primary">Submit to Cloud Storage Server</button>
+        <a href="/owner/upload" class="btn btn-secondary">Cancel & Re-upload</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
